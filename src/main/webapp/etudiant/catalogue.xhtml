@@ -1,10 +1,6 @@
-
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:h="jakarta.faces.html"
-      xmlns:f="jakarta.faces.core"
-      xmlns:ui="jakarta.faces.facelets"
-      xmlns:pt="jakarta.faces.passthrough">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
 
 <ui:composition template="/WEB-INF/template-etudiant.xhtml">
 
@@ -12,131 +8,161 @@
 
     <ui:define name="content">
 
-        <h1>Catalogue des livres</h1>
-
-        <p>
-            Découvrez les ouvrages disponibles et effectuez
-            vos demandes d'emprunt.
-        </p>
+        <div class="page-header">
+            <h1>
+                <i class="fa-solid fa-book" aria-hidden="true"></i>
+                <span>Catalogue des livres</span>
+            </h1>
+            <p>
+                Découvrez les ouvrages disponibles et effectuez
+                vos demandes d'emprunt.
+            </p>
+        </div>
 
         <h:form id="formCatalogue">
 
-            <h:messages globalOnly="true"/>
+            <h:messages globalOnly="true" styleClass="messages-list" infoClass="msg-info" errorClass="msg-error"
+                warnClass="msg-warn" fatalClass="msg-fatal" />
 
-            <h2>Liste des livres</h2>
+            <section class="card">
+                <h2 class="card-title">
+                    <i class="fa-solid fa-list" aria-hidden="true"></i>
+                    <span>Liste des livres</span>
+                </h2>
 
-            <h:dataTable value="#{livreBean.livres}"
-                         var="l"
-                         border="1"
-                         cellpadding="10"
-                         rendered="#{not empty livreBean.livres}">
+                <h:panelGroup layout="block" styleClass="table-responsive" rendered="#{not empty livreBean.livres}">
+                    <h:dataTable value="#{livreBean.livres}" var="l" styleClass="data-table"
+                        rowClasses="row-odd,row-even">
 
-                <h:column>
-                    <f:facet name="header">Titre</f:facet>
-                    #{l.titre}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Titre</f:facet>
+                            <strong>#{l.titre}</strong>
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">ISBN</f:facet>
-                    #{l.isbn}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">ISBN</f:facet>
+                            #{l.isbn}
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Auteur</f:facet>
-                    #{l.auteur.nom}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Auteur</f:facet>
+                            #{l.auteur.nom}
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Catégorie</f:facet>
-                    #{l.categorie.libelle}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Catégorie</f:facet>
+                            <span class="badge badge-info">#{l.categorie.libelle}</span>
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Genre</f:facet>
-                    #{l.genre}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Genre</f:facet>
+                            #{l.genre}
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Année</f:facet>
-                    #{l.anneePublication}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Année</f:facet>
+                            #{l.anneePublication}
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Stock</f:facet>
-                    #{l.stock}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Stock</f:facet>
+                            #{l.stock}
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Disponibilité</f:facet>
+                        <h:column>
+                            <f:facet name="header">Disponibilité</f:facet>
 
-                    <h:outputText value="Disponible"
-                                  rendered="#{l.disponible and l.stock gt 0}"/>
+                            <h:panelGroup rendered="#{l.disponible and l.stock gt 0}" styleClass="badge badge-success">
+                                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                                <h:outputText value="Disponible" />
+                            </h:panelGroup>
 
-                    <h:outputText value="Indisponible"
-                                  rendered="#{not l.disponible or l.stock le 0}"/>
-                </h:column>
+                            <h:panelGroup rendered="#{not l.disponible or l.stock le 0}"
+                                styleClass="badge badge-danger">
+                                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                                <h:outputText value="Indisponible" />
+                            </h:panelGroup>
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Action</f:facet>
+                        <h:column>
+                            <f:facet name="header">Action</f:facet>
 
-                    <h:commandButton value="Demander un emprunt"
-                                     action="#{empruntBean.preparerDemande(l.id)}"
-                                     rendered="#{l.disponible and l.stock gt 0}">
-                        <f:ajax execute="@this"
-                                render=":formCatalogue:zoneDemande"/>
-                    </h:commandButton>
+                            <h:commandLink action="#{empruntBean.preparerDemande(l.id)}"
+                                rendered="#{l.disponible and l.stock gt 0}" styleClass="btn btn-accent btn-sm"
+                                title="Demander un emprunt">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                <span>Demander un emprunt</span>
+                                <f:ajax execute="@this" render=":formCatalogue:zoneDemande" />
+                            </h:commandLink>
 
-                    <h:outputText value="Indisponible"
-                                  rendered="#{not l.disponible or l.stock le 0}"/>
+                            <h:panelGroup rendered="#{not l.disponible or l.stock le 0}"
+                                styleClass="badge badge-neutral">
+                                <i class="fa-solid fa-clock" aria-hidden="true"></i>
+                                <h:outputText value="Indisponible" />
+                            </h:panelGroup>
 
-                </h:column>
+                        </h:column>
 
-            </h:dataTable>
+                    </h:dataTable>
+                </h:panelGroup>
 
-            <h:outputText value="Aucun livre enregistré."
-                          rendered="#{empty livreBean.livres}"/>
+                <h:panelGroup layout="block" styleClass="empty-state" rendered="#{empty livreBean.livres}">
+                    <div class="empty-state-icon" aria-hidden="true">
+                        <i class="fa-solid fa-book"></i>
+                    </div>
+                    <h3>Aucun livre enregistré</h3>
+                    <p>Le catalogue de la bibliothèque ne contient pas encore d'ouvrages.</p>
+                </h:panelGroup>
+            </section>
 
             <h:panelGroup id="zoneDemande" layout="block">
 
-                <h:panelGroup rendered="#{empruntBean.afficherFormulaire}"
-                              layout="block">
+                <h:panelGroup rendered="#{empruntBean.afficherFormulaire}" layout="block" styleClass="card">
 
-                    <h3>Confirmer votre demande d'emprunt</h3>
+                    <h2 class="card-title">
+                        <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+                        <span>Confirmer votre demande d'emprunt</span>
+                    </h2>
 
-                    <p>Veuillez sélectionner les dates souhaitées.</p>
+                    <p style="color: var(--text-secondary);">
+                        Veuillez sélectionner les dates souhaitées.
+                    </p>
 
-                    <h:outputLabel for="dateDebut" value="Date de début : "/>
-                    <h:inputText id="dateDebut"
-                                 value="#{empruntBean.dateDebut}"
-                                 required="true"
-                                 requiredMessage="La date de début est obligatoire.">
-                        <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
-                    </h:inputText>
-                    <h:message for="dateDebut"/>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <h:outputLabel for="dateDebut" value="Date de début :" styleClass="form-label" />
+                            <h:inputText id="dateDebut" value="#{empruntBean.dateDebut}" required="true"
+                                styleClass="input-control" requiredMessage="La date de début est obligatoire.">
+                                <f:convertDateTime type="localDate" pattern="yyyy-MM-dd" />
+                            </h:inputText>
+                            <h:message for="dateDebut" styleClass="field-error" />
+                        </div>
 
-                    <br/>
+                        <div class="form-field">
+                            <h:outputLabel for="dateFin" value="Date de fin :" styleClass="form-label" />
+                            <h:inputText id="dateFin" value="#{empruntBean.dateFin}" required="true"
+                                styleClass="input-control" requiredMessage="La date de fin est obligatoire.">
+                                <f:convertDateTime type="localDate" pattern="yyyy-MM-dd" />
+                            </h:inputText>
+                            <h:message for="dateFin" styleClass="field-error" />
+                        </div>
+                    </div>
 
-                    <h:outputLabel for="dateFin" value="Date de fin : "/>
-                    <h:inputText id="dateFin"
-                                 value="#{empruntBean.dateFin}"
-                                 required="true"
-                                 requiredMessage="La date de fin est obligatoire.">
-                        <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
-                    </h:inputText>
-                    <h:message for="dateFin"/>
+                    <div class="btn-group">
+                        <h:commandLink action="#{empruntBean.demanderEmprunt}"
+                            styleClass="btn btn-primary form-primary-submit">
+                            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                            <span>Confirmer la demande</span>
+                            <f:ajax execute="@form" render="@form" />
+                        </h:commandLink>
 
-                    <br/>
-
-                    <h:commandButton value="Confirmer la demande"
-                                     action="#{empruntBean.demanderEmprunt}">
-                        <f:ajax execute="@form" render="@form"/>
-                    </h:commandButton>
-
-                    <h:commandButton value="Annuler"
-                                     action="#{empruntBean.annulerDemande}"
-                                     immediate="true">
-                        <f:ajax execute="@this" render="@form"/>
-                    </h:commandButton>
+                        <h:commandLink action="#{empruntBean.annulerDemande}" immediate="true"
+                            styleClass="btn btn-secondary">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            <span>Annuler</span>
+                            <f:ajax execute="@this" render="@form" />
+                        </h:commandLink>
+                    </div>
 
                 </h:panelGroup>
 
@@ -147,4 +173,5 @@
     </ui:define>
 
 </ui:composition>
+
 </html>

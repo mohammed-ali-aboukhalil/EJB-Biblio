@@ -9,26 +9,74 @@
 
     <ui:define name="content">
 
-        <h1>Mon profil</h1>
-        <p>Consultez vos informations personnelles.</p>
+        <div class="page-header">
+            <h1>
+                <i class="fa-solid fa-user-graduate" aria-hidden="true"></i>
+                <span>Mon profil</span>
+            </h1>
+            <p>Consultez vos informations personnelles.</p>
+        </div>
 
-        <h:form>
-            <h:panelGrid columns="2" cellpadding="10">
+        <section class="card">
+            <h2 class="card-title">
+                <i class="fa-solid fa-id-card" aria-hidden="true"></i>
+                <span>Informations personnelles</span>
+            </h2>
 
-                <h:outputLabel value="Identifiant :"/>
-                <h:outputText value="#{etudiantBean.etudiant.id}"/>
+            <h:form>
+                <div class="profile-grid">
 
-                <h:outputLabel value="Nom complet :"/>
-                <h:outputText value="#{etudiantBean.etudiant.nom}"/>
+                    <div class="profile-item">
+                        <div class="profile-item-icon" aria-hidden="true">
+                            <i class="fa-solid fa-hashtag"></i>
+                        </div>
+                        <div>
+                            <div class="profile-item-label">Identifiant</div>
+                            <div class="profile-item-value">
+                                <h:outputText value="#{etudiantBean.etudiant.id}"/>
+                            </div>
+                        </div>
+                    </div>
 
-                <h:outputLabel value="Adresse email :"/>
-                <h:outputText value="#{etudiantBean.etudiant.email}"/>
+                    <div class="profile-item">
+                        <div class="profile-item-icon" aria-hidden="true">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <div>
+                            <div class="profile-item-label">Nom complet</div>
+                            <div class="profile-item-value">
+                                <h:outputText value="#{etudiantBean.etudiant.nom}"/>
+                            </div>
+                        </div>
+                    </div>
 
-                <h:outputLabel value="Téléphone :"/>
-                <h:outputText value="#{etudiantBean.etudiant.tele}"/>
+                    <div class="profile-item">
+                        <div class="profile-item-icon" aria-hidden="true">
+                            <i class="fa-solid fa-envelope"></i>
+                        </div>
+                        <div>
+                            <div class="profile-item-label">Adresse email</div>
+                            <div class="profile-item-value">
+                                <h:outputText value="#{etudiantBean.etudiant.email}"/>
+                            </div>
+                        </div>
+                    </div>
 
-            </h:panelGrid>
-        </h:form>
+                    <div class="profile-item">
+                        <div class="profile-item-icon" aria-hidden="true">
+                            <i class="fa-solid fa-phone"></i>
+                        </div>
+                        <div>
+                            <div class="profile-item-label">Téléphone</div>
+                            <div class="profile-item-value">
+                                <h:outputText value="#{etudiantBean.etudiant.tele}"/>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </h:form>
+        </section>
 
     </ui:define>
 

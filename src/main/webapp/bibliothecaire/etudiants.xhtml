@@ -9,78 +9,141 @@
     <ui:define name="title">Gestion des étudiants</ui:define>
 
     <ui:define name="content">
-        <h1>Gestion des étudiants</h1>
 
-        <h:messages style="color: red;"/>
+        <div class="page-header">
+            <h1>
+                <i class="fa-solid fa-user-graduate" aria-hidden="true"></i>
+                <span>Gestion des étudiants</span>
+            </h1>
+            <p>Administrez les comptes des étudiants inscrits à la bibliothèque.</p>
+        </div>
 
-        <h:form>
-            <h2>Ajouter ou modifier un étudiant</h2>
+        <h:messages styleClass="messages-list"
+                    infoClass="msg-info"
+                    errorClass="msg-error"
+                    warnClass="msg-warn"
+                    fatalClass="msg-fatal"/>
 
-            <h:panelGrid columns="2" cellpadding="8">
-                <h:outputLabel value="Nom :"/>
-                <h:inputText value="#{etudiantBean.etudiant.nom}"
-                             required="true"/>
+        <section class="card">
+            <h2 class="card-title">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                <span>Ajouter ou modifier un étudiant</span>
+            </h2>
 
-                <h:outputLabel value="Email :"/>
-                <h:inputText value="#{etudiantBean.etudiant.email}"
-                             required="true"/>
+            <h:form>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <h:outputLabel value="Nom :" styleClass="form-label"/>
+                        <h:inputText value="#{etudiantBean.etudiant.nom}"
+                                     required="true"
+                                     styleClass="input-control"/>
+                    </div>
 
-                <h:outputLabel value="Téléphone :"/>
-                <h:inputText value="#{etudiantBean.etudiant.tele}"/>
+                    <div class="form-field">
+                        <h:outputLabel value="Email :" styleClass="form-label"/>
+                        <h:inputText value="#{etudiantBean.etudiant.email}"
+                                     required="true"
+                                     styleClass="input-control"/>
+                    </div>
 
-                <h:outputLabel value="Mot de passe :"/>
-                <h:inputSecret value="#{etudiantBean.etudiant.motDePasse}"/>
-            </h:panelGrid>
+                    <div class="form-field">
+                        <h:outputLabel value="Téléphone :" styleClass="form-label"/>
+                        <h:inputText value="#{etudiantBean.etudiant.tele}"
+                                     styleClass="input-control"/>
+                    </div>
 
-            <h:commandButton value="Enregistrer"
-                             action="#{etudiantBean.enregistrer}"/>
+                    <div class="form-field">
+                        <h:outputLabel value="Mot de passe :" styleClass="form-label"/>
+                        <h:inputSecret value="#{etudiantBean.etudiant.motDePasse}"
+                                       styleClass="input-control"/>
+                    </div>
+                </div>
 
-            <h:commandButton value="Nouveau"
-                             action="#{etudiantBean.nouveau}"
-                             immediate="true"/>
-        </h:form>
+                <div class="btn-group">
+                    <h:commandLink action="#{etudiantBean.enregistrer}"
+                                   styleClass="btn btn-primary form-primary-submit">
+                        <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                        <span>Enregistrer</span>
+                    </h:commandLink>
 
-        <hr/>
+                    <h:commandLink action="#{etudiantBean.nouveau}"
+                                   immediate="true"
+                                   styleClass="btn btn-secondary">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        <span>Nouveau</span>
+                    </h:commandLink>
+                </div>
+            </h:form>
+        </section>
 
-        <h2>Liste des étudiants</h2>
+        <section class="card">
+            <h2 class="card-title">
+                <i class="fa-solid fa-list" aria-hidden="true"></i>
+                <span>Liste des étudiants</span>
+            </h2>
 
-        <h:form>
-            <h:dataTable value="#{etudiantBean.etudiants}" var="e"
-                         border="1" cellpadding="8">
+            <h:form>
+                <h:panelGroup layout="block"
+                              styleClass="table-responsive"
+                              rendered="#{not empty etudiantBean.etudiants}">
+                    <h:dataTable value="#{etudiantBean.etudiants}"
+                                 var="e"
+                                 styleClass="data-table"
+                                 rowClasses="row-odd,row-even">
 
-                <h:column>
-                    <f:facet name="header">ID</f:facet>
-                    #{e.id}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">ID</f:facet>
+                            #{e.id}
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Nom</f:facet>
-                    #{e.nom}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Nom</f:facet>
+                            <strong>#{e.nom}</strong>
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Email</f:facet>
-                    #{e.email}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Email</f:facet>
+                            #{e.email}
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Téléphone</f:facet>
-                    #{e.tele}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Téléphone</f:facet>
+                            #{e.tele}
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Actions</f:facet>
+                        <h:column>
+                            <f:facet name="header">Actions</f:facet>
+                            <div class="table-actions">
+                                <h:commandLink action="#{etudiantBean.modifier(e)}"
+                                               styleClass="btn btn-secondary btn-sm btn-icon"
+                                               title="Modifier">
+                                    <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                                </h:commandLink>
 
-                    <h:commandButton value="Modifier"
-                                     action="#{etudiantBean.modifier(e)}"/>
+                                <h:commandLink action="#{etudiantBean.supprimer(e.id)}"
+                                               onclick="return confirm('Supprimer cet étudiant ?');"
+                                               styleClass="btn btn-danger btn-sm btn-icon"
+                                               title="Supprimer">
+                                    <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                </h:commandLink>
+                            </div>
+                        </h:column>
 
-                    <h:commandButton value="Supprimer"
-                                     action="#{etudiantBean.supprimer(e.id)}"
-                                     onclick="return confirm('Supprimer cet étudiant ?');"/>
-                </h:column>
+                    </h:dataTable>
+                </h:panelGroup>
 
-            </h:dataTable>
-        </h:form>
+                <h:panelGroup layout="block"
+                              styleClass="empty-state"
+                              rendered="#{empty etudiantBean.etudiants}">
+                    <div class="empty-state-icon" aria-hidden="true">
+                        <i class="fa-solid fa-user-graduate"></i>
+                    </div>
+                    <h3>Aucun étudiant enregistré</h3>
+                    <p>Utilisez le formulaire ci-dessus pour ajouter un étudiant.</p>
+                </h:panelGroup>
+            </h:form>
+        </section>
+
     </ui:define>
 
 </ui:composition>

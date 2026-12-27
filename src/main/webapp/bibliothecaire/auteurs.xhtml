@@ -9,65 +9,123 @@
     <ui:define name="title">Gestion des auteurs</ui:define>
 
     <ui:define name="content">
-        <h1>Gestion des auteurs</h1>
 
-        <h:messages style="color: red;"/>
+        <div class="page-header">
+            <h1>
+                <i class="fa-solid fa-feather-pointed" aria-hidden="true"></i>
+                <span>Gestion des auteurs</span>
+            </h1>
+            <p>Ajoutez, modifiez et organisez les auteurs du catalogue.</p>
+        </div>
 
-        <h:form>
-            <h2>Ajouter ou modifier un auteur</h2>
+        <h:messages styleClass="messages-list"
+                    infoClass="msg-info"
+                    errorClass="msg-error"
+                    warnClass="msg-warn"
+                    fatalClass="msg-fatal"/>
 
-            <h:panelGrid columns="2" cellpadding="8">
-                <h:outputLabel value="Nom :"/>
-                <h:inputText value="#{auteurBean.auteur.nom}" required="true"/>
+        <section class="card">
+            <h2 class="card-title">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                <span>Ajouter ou modifier un auteur</span>
+            </h2>
 
-                <h:outputLabel value="Nationalité :"/>
-                <h:inputText value="#{auteurBean.auteur.nationalite}"/>
-            </h:panelGrid>
+            <h:form>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <h:outputLabel value="Nom :" styleClass="form-label"/>
+                        <h:inputText value="#{auteurBean.auteur.nom}"
+                                     required="true"
+                                     styleClass="input-control"/>
+                    </div>
 
-            <h:commandButton value="Enregistrer"
-                             action="#{auteurBean.enregistrer}"/>
+                    <div class="form-field">
+                        <h:outputLabel value="Nationalité :" styleClass="form-label"/>
+                        <h:inputText value="#{auteurBean.auteur.nationalite}"
+                                     styleClass="input-control"/>
+                    </div>
+                </div>
 
-            <h:commandButton value="Nouveau"
-                             action="#{auteurBean.nouveau}"
-                             immediate="true"/>
-        </h:form>
+                <div class="btn-group">
+                    <h:commandLink action="#{auteurBean.enregistrer}"
+                                   styleClass="btn btn-primary form-primary-submit">
+                        <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                        <span>Enregistrer</span>
+                    </h:commandLink>
 
-        <hr/>
+                    <h:commandLink action="#{auteurBean.nouveau}"
+                                   immediate="true"
+                                   styleClass="btn btn-secondary">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        <span>Nouveau</span>
+                    </h:commandLink>
+                </div>
+            </h:form>
+        </section>
 
-        <h2>Liste des auteurs</h2>
+        <section class="card">
+            <h2 class="card-title">
+                <i class="fa-solid fa-list" aria-hidden="true"></i>
+                <span>Liste des auteurs</span>
+            </h2>
 
-        <h:form>
-            <h:dataTable value="#{auteurBean.auteurs}" var="a"
-                         border="1" cellpadding="8">
+            <h:form>
+                <h:panelGroup layout="block"
+                              styleClass="table-responsive"
+                              rendered="#{not empty auteurBean.auteurs}">
+                    <h:dataTable value="#{auteurBean.auteurs}"
+                                 var="a"
+                                 styleClass="data-table"
+                                 rowClasses="row-odd,row-even">
 
-                <h:column>
-                    <f:facet name="header">ID</f:facet>
-                    #{a.id}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">ID</f:facet>
+                            #{a.id}
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Nom</f:facet>
-                    #{a.nom}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Nom</f:facet>
+                            <strong>#{a.nom}</strong>
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Nationalité</f:facet>
-                    #{a.nationalite}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Nationalité</f:facet>
+                            #{a.nationalite}
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Actions</f:facet>
+                        <h:column>
+                            <f:facet name="header">Actions</f:facet>
+                            <div class="table-actions">
+                                <h:commandLink action="#{auteurBean.modifier(a)}"
+                                               styleClass="btn btn-secondary btn-sm btn-icon"
+                                               title="Modifier">
+                                    <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                                </h:commandLink>
 
-                    <h:commandButton value="Modifier"
-                                     action="#{auteurBean.modifier(a)}"/>
+                                <h:commandLink action="#{auteurBean.supprimer(a.id)}"
+                                               onclick="return confirm('Supprimer cet auteur ?');"
+                                               styleClass="btn btn-danger btn-sm btn-icon"
+                                               title="Supprimer">
+                                    <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                </h:commandLink>
+                            </div>
+                        </h:column>
 
-                    <h:commandButton value="Supprimer"
-                                     action="#{auteurBean.supprimer(a.id)}"
-                                     onclick="return confirm('Supprimer cet auteur ?');"/>
-                </h:column>
+                    </h:dataTable>
+                </h:panelGroup>
 
-            </h:dataTable>
-        </h:form>
+                <h:panelGroup layout="block"
+                              styleClass="empty-state"
+                              rendered="#{empty auteurBean.auteurs}">
+                    <div class="empty-state-icon" aria-hidden="true">
+                        <i class="fa-solid fa-feather-pointed"></i>
+                    </div>
+                    <h3>Aucun auteur enregistré</h3>
+                    <p>Utilisez le formulaire ci-dessus pour ajouter un auteur.</p>
+                </h:panelGroup>
+            </h:form>
+        </section>
+
     </ui:define>
 
 </ui:composition>

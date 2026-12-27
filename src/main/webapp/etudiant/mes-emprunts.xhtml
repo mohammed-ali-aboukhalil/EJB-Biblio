@@ -10,50 +10,97 @@
 
     <ui:define name="content">
 
-        <h1>Mes emprunts</h1>
-        <p>Consultez l'état de vos demandes et de vos emprunts.</p>
+        <div class="page-header">
+            <h1>
+                <i class="fa-solid fa-right-left" aria-hidden="true"></i>
+                <span>Mes emprunts</span>
+            </h1>
+            <p>Consultez l'état de vos demandes et de vos emprunts.</p>
+        </div>
 
-        <h:messages/>
+        <h:messages styleClass="messages-list"
+                    infoClass="msg-info"
+                    errorClass="msg-error"
+                    warnClass="msg-warn"
+                    fatalClass="msg-fatal"/>
 
-        <h:form>
-            <h:dataTable value="#{empruntBean.emprunts}" var="e"
-                         border="1" cellpadding="10">
+        <section class="card">
+            <h2 class="card-title">
+                <i class="fa-solid fa-list" aria-hidden="true"></i>
+                <span>Historique de mes emprunts</span>
+            </h2>
 
-                <h:column>
-                    <f:facet name="header">Livre</f:facet>
-                    #{e.livre.titre}
-                </h:column>
+            <h:form>
+                <h:panelGroup layout="block"
+                              styleClass="table-responsive"
+                              rendered="#{not empty empruntBean.emprunts}">
+                    <h:dataTable value="#{empruntBean.emprunts}"
+                                 var="e"
+                                 styleClass="data-table"
+                                 rowClasses="row-odd,row-even">
 
-                <h:column>
-                    <f:facet name="header">Date de début</f:facet>
-                    #{e.dateDebut}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Livre</f:facet>
+                            <strong>#{e.livre.titre}</strong>
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Date de fin prévue</f:facet>
-                    #{e.dateFin}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Date de début</f:facet>
+                            #{e.dateDebut}
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Statut</f:facet>
-                    #{e.statut}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Date de fin prévue</f:facet>
+                            #{e.dateFin}
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Retour</f:facet>
-                    #{e.rendu ? 'Livre rendu' : 'Non rendu'}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Statut</f:facet>
+                            <h:panelGroup rendered="#{e.statut eq 'EN_ATTENTE'}" styleClass="badge badge-warning">
+                                <i class="fa-solid fa-clock" aria-hidden="true"></i>
+                                <span>#{e.statut}</span>
+                            </h:panelGroup>
+                            <h:panelGroup rendered="#{e.statut eq 'ACCEPTE'}" styleClass="badge badge-success">
+                                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                                <span>#{e.statut}</span>
+                            </h:panelGroup>
+                            <h:panelGroup rendered="#{e.statut eq 'REFUSE'}" styleClass="badge badge-danger">
+                                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                                <span>#{e.statut}</span>
+                            </h:panelGroup>
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Date de retour effective</f:facet>
-                    #{e.dateRetourEffective}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Retour</f:facet>
+                            <h:panelGroup rendered="#{e.rendu}" styleClass="badge badge-info">
+                                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                                <span>Livre rendu</span>
+                            </h:panelGroup>
+                            <h:panelGroup rendered="#{not e.rendu}" styleClass="badge badge-neutral">
+                                <i class="fa-solid fa-clock" aria-hidden="true"></i>
+                                <span>Non rendu</span>
+                            </h:panelGroup>
+                        </h:column>
 
-            </h:dataTable>
+                        <h:column>
+                            <f:facet name="header">Date de retour effective</f:facet>
+                            #{e.dateRetourEffective}
+                        </h:column>
 
-            <h:outputText value="Aucun emprunt trouvé."
-                          rendered="#{empty empruntBean.emprunts}"/>
-        </h:form>
+                    </h:dataTable>
+                </h:panelGroup>
+
+                <h:panelGroup layout="block"
+                              styleClass="empty-state"
+                              rendered="#{empty empruntBean.emprunts}">
+                    <div class="empty-state-icon" aria-hidden="true">
+                        <i class="fa-solid fa-right-left"></i>
+                    </div>
+                    <h3>Aucun emprunt trouvé</h3>
+                    <p>Parcourez le catalogue pour effectuer votre première demande d'emprunt.</p>
+                </h:panelGroup>
+            </h:form>
+        </section>
 
     </ui:define>
 

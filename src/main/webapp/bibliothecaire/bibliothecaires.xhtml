@@ -9,79 +9,142 @@
     <ui:define name="title">Gestion des bibliothécaires</ui:define>
 
     <ui:define name="content">
-        <h1>Gestion des bibliothécaires</h1>
 
-        <h:messages style="color: red;"/>
+        <div class="page-header">
+            <h1>
+                <i class="fa-solid fa-user-tie" aria-hidden="true"></i>
+                <span>Gestion des bibliothécaires</span>
+            </h1>
+            <p>Gérez les comptes des membres de l'équipe de la bibliothèque.</p>
+        </div>
 
-        <h:form>
-            <h2>Ajouter ou modifier un bibliothécaire</h2>
+        <h:messages styleClass="messages-list"
+                    infoClass="msg-info"
+                    errorClass="msg-error"
+                    warnClass="msg-warn"
+                    fatalClass="msg-fatal"/>
 
-            <h:panelGrid columns="2" cellpadding="8">
-                <h:outputLabel value="Nom :"/>
-                <h:inputText value="#{bibliothecaireBean.bibliothecaire.nom}"
-                             required="true"/>
+        <section class="card">
+            <h2 class="card-title">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                <span>Ajouter ou modifier un bibliothécaire</span>
+            </h2>
 
-                <h:outputLabel value="Email :"/>
-                <h:inputText value="#{bibliothecaireBean.bibliothecaire.email}"
-                             required="true"/>
+            <h:form>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <h:outputLabel value="Nom :" styleClass="form-label"/>
+                        <h:inputText value="#{bibliothecaireBean.bibliothecaire.nom}"
+                                     required="true"
+                                     styleClass="input-control"/>
+                    </div>
 
-                <h:outputLabel value="Matricule :"/>
-                <h:inputText value="#{bibliothecaireBean.bibliothecaire.matricule}"
-                             required="true"/>
+                    <div class="form-field">
+                        <h:outputLabel value="Email :" styleClass="form-label"/>
+                        <h:inputText value="#{bibliothecaireBean.bibliothecaire.email}"
+                                     required="true"
+                                     styleClass="input-control"/>
+                    </div>
 
-                <h:outputLabel value="Mot de passe :"/>
-                <h:inputSecret value="#{bibliothecaireBean.bibliothecaire.motDePasse}"/>
-            </h:panelGrid>
+                    <div class="form-field">
+                        <h:outputLabel value="Matricule :" styleClass="form-label"/>
+                        <h:inputText value="#{bibliothecaireBean.bibliothecaire.matricule}"
+                                     required="true"
+                                     styleClass="input-control"/>
+                    </div>
 
-            <h:commandButton value="Enregistrer"
-                             action="#{bibliothecaireBean.enregistrer}"/>
+                    <div class="form-field">
+                        <h:outputLabel value="Mot de passe :" styleClass="form-label"/>
+                        <h:inputSecret value="#{bibliothecaireBean.bibliothecaire.motDePasse}"
+                                       styleClass="input-control"/>
+                    </div>
+                </div>
 
-            <h:commandButton value="Nouveau"
-                             action="#{bibliothecaireBean.nouveau}"
-                             immediate="true"/>
-        </h:form>
+                <div class="btn-group">
+                    <h:commandLink action="#{bibliothecaireBean.enregistrer}"
+                                   styleClass="btn btn-primary form-primary-submit">
+                        <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                        <span>Enregistrer</span>
+                    </h:commandLink>
 
-        <hr/>
+                    <h:commandLink action="#{bibliothecaireBean.nouveau}"
+                                   immediate="true"
+                                   styleClass="btn btn-secondary">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        <span>Nouveau</span>
+                    </h:commandLink>
+                </div>
+            </h:form>
+        </section>
 
-        <h2>Liste des bibliothécaires</h2>
+        <section class="card">
+            <h2 class="card-title">
+                <i class="fa-solid fa-list" aria-hidden="true"></i>
+                <span>Liste des bibliothécaires</span>
+            </h2>
 
-        <h:form>
-            <h:dataTable value="#{bibliothecaireBean.bibliothecaires}" var="b"
-                         border="1" cellpadding="8">
+            <h:form>
+                <h:panelGroup layout="block"
+                              styleClass="table-responsive"
+                              rendered="#{not empty bibliothecaireBean.bibliothecaires}">
+                    <h:dataTable value="#{bibliothecaireBean.bibliothecaires}"
+                                 var="b"
+                                 styleClass="data-table"
+                                 rowClasses="row-odd,row-even">
 
-                <h:column>
-                    <f:facet name="header">ID</f:facet>
-                    #{b.id}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">ID</f:facet>
+                            #{b.id}
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Nom</f:facet>
-                    #{b.nom}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Nom</f:facet>
+                            <strong>#{b.nom}</strong>
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Email</f:facet>
-                    #{b.email}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Email</f:facet>
+                            #{b.email}
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Matricule</f:facet>
-                    #{b.matricule}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Matricule</f:facet>
+                            <span class="badge badge-info">#{b.matricule}</span>
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Actions</f:facet>
+                        <h:column>
+                            <f:facet name="header">Actions</f:facet>
+                            <div class="table-actions">
+                                <h:commandLink action="#{bibliothecaireBean.modifier(b)}"
+                                               styleClass="btn btn-secondary btn-sm btn-icon"
+                                               title="Modifier">
+                                    <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                                </h:commandLink>
 
-                    <h:commandButton value="Modifier"
-                                     action="#{bibliothecaireBean.modifier(b)}"/>
+                                <h:commandLink action="#{bibliothecaireBean.supprimer(b.id)}"
+                                               onclick="return confirm('Supprimer ce bibliothécaire ?');"
+                                               styleClass="btn btn-danger btn-sm btn-icon"
+                                               title="Supprimer">
+                                    <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                </h:commandLink>
+                            </div>
+                        </h:column>
 
-                    <h:commandButton value="Supprimer"
-                                     action="#{bibliothecaireBean.supprimer(b.id)}"
-                                     onclick="return confirm('Supprimer ce bibliothécaire ?');"/>
-                </h:column>
+                    </h:dataTable>
+                </h:panelGroup>
 
-            </h:dataTable>
-        </h:form>
+                <h:panelGroup layout="block"
+                              styleClass="empty-state"
+                              rendered="#{empty bibliothecaireBean.bibliothecaires}">
+                    <div class="empty-state-icon" aria-hidden="true">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <h3>Aucun bibliothécaire enregistré</h3>
+                    <p>Utilisez le formulaire ci-dessus pour ajouter un bibliothécaire.</p>
+                </h:panelGroup>
+            </h:form>
+        </section>
+
     </ui:define>
 
 </ui:composition>

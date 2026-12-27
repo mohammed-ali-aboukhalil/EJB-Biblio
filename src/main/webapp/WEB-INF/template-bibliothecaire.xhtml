@@ -5,148 +5,143 @@
 
 <h:head>
     <title>
-        <ui:insert name="title">Espace Bibliothécaire</ui:insert>
+        <ui:insert name="title">Espace Bibliothécaire</ui:insert> | Bibliothèque Universitaire
     </title>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            color: #1e293b;
-        }
-
-        .layout {
-            display: flex;
-            min-height: 100vh;
-        }
-
-        .sidebar {
-            width: 260px;
-            background: #172554;
-            color: white;
-            padding: 25px 15px;
-            flex-shrink: 0;
-        }
-
-        .sidebar h2 {
-            text-align: center;
-            font-size: 20px;
-            margin-bottom: 35px;
-        }
-
-        .sidebar a {
-            display: block;
-            padding: 12px 15px;
-            color: white;
-            text-decoration: none;
-            border-radius: 6px;
-            margin-bottom: 7px;
-        }
-
-        .sidebar a:hover {
-            background: #1e40af;
-        }
-
-        .main {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .topbar {
-            background: white;
-            padding: 20px 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 8px rgba(0,0,0,.05);
-        }
-
-        .content {
-            padding: 30px;
-        }
-
-        .logout {
-            background: #dc2626;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            padding: 10px 16px;
-            cursor: pointer;
-        }
-
-        @media(max-width: 700px) {
-            .layout {
-                flex-direction: column;
-            }
-
-            .sidebar {
-                width: 100%;
-            }
-
-            .sidebar a {
-                display: inline-block;
-            }
-
-            .content {
-                padding: 15px;
-            }
-        }
-    </style>
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+    <h:outputStylesheet library="css" name="theme.css"/>
+    <script>
+        //<![CDATA[
+        (function () {
+            try {
+                if (localStorage.getItem('biblio-theme') === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+        //]]>
+    </script>
 </h:head>
 
 <h:body>
 
-    <div class="layout">
+    <div class="app-layout">
 
-        <aside class="sidebar">
+        <div class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
 
-            <h2>Administration</h2>
+        <aside class="sidebar" id="appSidebar">
 
-            <h:link outcome="/bibliothecaire/dashboard"
-                    value="Tableau de bord"/>
+            <div class="sidebar-brand">
+                <div class="sidebar-brand-icon" aria-hidden="true">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                <div class="sidebar-brand-text">
+                    <strong>Bibliothèque</strong>
+                    <span>Administration</span>
+                </div>
+            </div>
 
-            <h:link outcome="/bibliothecaire/livres"
-                    value="Gestion des livres"/>
+            <nav class="sidebar-nav" aria-label="Menu principal">
 
-            <h:link outcome="/bibliothecaire/auteurs"
-                    value="Gestion des auteurs"/>
+                <h:link outcome="/bibliothecaire/dashboard"
+                        styleClass="sidebar-link#{view.viewId eq '/bibliothecaire/dashboard.xhtml' ? ' active' : ''}">
+                    <i class="fa-solid fa-house" aria-hidden="true"></i>
+                    <span>Tableau de bord</span>
+                </h:link>
 
-            <h:link outcome="/bibliothecaire/categories"
-                    value="Gestion des catégories"/>
+                <h:link outcome="/bibliothecaire/livres"
+                        styleClass="sidebar-link#{view.viewId eq '/bibliothecaire/livres.xhtml' ? ' active' : ''}">
+                    <i class="fa-solid fa-book" aria-hidden="true"></i>
+                    <span>Gestion des livres</span>
+                </h:link>
 
-            <h:link outcome="/bibliothecaire/etudiants"
-                    value="Gestion des étudiants"/>
+                <h:link outcome="/bibliothecaire/auteurs"
+                        styleClass="sidebar-link#{view.viewId eq '/bibliothecaire/auteurs.xhtml' ? ' active' : ''}">
+                    <i class="fa-solid fa-feather-pointed" aria-hidden="true"></i>
+                    <span>Gestion des auteurs</span>
+                </h:link>
 
-            <h:link outcome="/bibliothecaire/bibliothecaires"
-                    value="Gestion des bibliothécaires"/>
+                <h:link outcome="/bibliothecaire/categories"
+                        styleClass="sidebar-link#{view.viewId eq '/bibliothecaire/categories.xhtml' ? ' active' : ''}">
+                    <i class="fa-solid fa-tags" aria-hidden="true"></i>
+                    <span>Gestion des catégories</span>
+                </h:link>
 
-            <h:link outcome="/bibliothecaire/emprunts"
-                    value="Gestion des emprunts"/>
+                <h:link outcome="/bibliothecaire/etudiants"
+                        styleClass="sidebar-link#{view.viewId eq '/bibliothecaire/etudiants.xhtml' ? ' active' : ''}">
+                    <i class="fa-solid fa-user-graduate" aria-hidden="true"></i>
+                    <span>Gestion des étudiants</span>
+                </h:link>
+
+                <h:link outcome="/bibliothecaire/bibliothecaires"
+                        styleClass="sidebar-link#{view.viewId eq '/bibliothecaire/bibliothecaires.xhtml' ? ' active' : ''}">
+                    <i class="fa-solid fa-user-tie" aria-hidden="true"></i>
+                    <span>Gestion des bibliothécaires</span>
+                </h:link>
+
+                <h:link outcome="/bibliothecaire/emprunts"
+                        styleClass="sidebar-link#{view.viewId eq '/bibliothecaire/emprunts.xhtml' ? ' active' : ''}">
+                    <i class="fa-solid fa-right-left" aria-hidden="true"></i>
+                    <span>Gestion des emprunts</span>
+                </h:link>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <h:form>
+                    <h:commandLink action="#{loginBean.deconnecter}"
+                                   styleClass="sidebar-link"
+                                   title="Déconnexion">
+                        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                        <span>Déconnexion</span>
+                    </h:commandLink>
+                </h:form>
+            </div>
 
         </aside>
 
-        <div class="main">
+        <div class="app-main">
 
             <header class="topbar">
 
-                <strong>Espace Bibliothécaire</strong>
+                <div class="topbar-left">
+                    <button type="button"
+                            class="mobile-menu-btn"
+                            title="Ouvrir le menu"
+                            aria-label="Ouvrir le menu"
+                            onclick="toggleSidebar()">
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                    </button>
+                    <strong class="topbar-title">Espace Bibliothécaire</strong>
+                </div>
 
-                <h:form>
-                    <h:commandButton value="Déconnexion"
-                                     action="#{loginBean.deconnecter}"
-                                     styleClass="logout"/>
-                </h:form>
+                <div class="topbar-actions">
+                    <button type="button"
+                            id="themeToggleBtn"
+                            class="theme-toggle"
+                            title="Basculer le mode sombre"
+                            aria-label="Basculer le mode sombre"
+                            onclick="toggleTheme()">
+                        <i id="themeToggleIcon" class="fa-solid fa-moon" aria-hidden="true"></i>
+                    </button>
+
+                    <h:form>
+                        <h:commandLink action="#{loginBean.deconnecter}"
+                                       styleClass="btn btn-danger btn-sm"
+                                       title="Déconnexion">
+                            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                            <span class="topbar-logout-text">Déconnexion</span>
+                        </h:commandLink>
+                    </h:form>
+                </div>
 
             </header>
 
-            <main class="content">
+            <div class="book-spines-band" aria-hidden="true"></div>
+
+            <main class="app-content">
 
                 <ui:insert name="content">
                     Contenu de la page
@@ -154,9 +149,63 @@
 
             </main>
 
+            <footer class="app-footer">
+                © 2026 Bibliothèque Universitaire — Tous droits réservés.
+            </footer>
+
         </div>
 
     </div>
+
+    <script>
+        //<![CDATA[
+        function updateThemeIcon() {
+            var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            var icon = document.getElementById('themeToggleIcon');
+            if (icon) {
+                icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+            }
+        }
+
+        function toggleTheme() {
+            var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                document.documentElement.removeAttribute('data-theme');
+                try { localStorage.setItem('biblio-theme', 'light'); } catch (e) {}
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                try { localStorage.setItem('biblio-theme', 'dark'); } catch (e) {}
+            }
+            updateThemeIcon();
+        }
+
+        function toggleSidebar(force) {
+            if (typeof force === 'boolean') {
+                document.body.classList.toggle('sidebar-open', force);
+            } else {
+                document.body.classList.toggle('sidebar-open');
+            }
+        }
+
+        updateThemeIcon();
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                toggleSidebar(false);
+            }
+            if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
+                var form = event.target.closest('form');
+                if (form) {
+                    var submitLink = form.querySelector('.form-primary-submit');
+                    if (submitLink) {
+                        event.preventDefault();
+                        submitLink.click();
+                    }
+                }
+            }
+        });
+        //]]>
+    </script>
 
 </h:body>
 </html>

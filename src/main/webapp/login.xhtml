@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
@@ -8,144 +7,157 @@
     <title>Connexion | Bibliothèque Universitaire</title>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .login-container {
-            background: white;
-            width: 400px;
-            max-width: 92%;
-            padding: 38px;
-            border-radius: 12px;
-            box-shadow: 0 5px 25px rgba(0,0,0,.08);
-        }
-
-        .login-container h1 {
-            text-align: center;
-            color: #163b65;
-            margin-bottom: 10px;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: #64748b;
-            margin-bottom: 30px;
-        }
-
-        .field {
-            margin-bottom: 20px;
-        }
-
-        .field label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-            color: #334155;
-        }
-
-        .field input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-size: 15px;
-        }
-
-        .field input:focus {
-            outline: none;
-            border-color: #2563a6;
-        }
-
-        .submit-btn {
-            width: 100%;
-            padding: 13px;
-            background: #163b65;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 16px;
-            cursor: pointer;
-        }
-
-        .submit-btn:hover {
-            background: #2563a6;
-        }
-
-        .back-link {
-            display: block;
-            text-align: center;
-            margin-top: 22px;
-            color: #2563a6;
-            text-decoration: none;
-        }
-
-        .messages {
-            color: #b91c1c;
-            margin-bottom: 15px;
-        }
-    </style>
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+    <h:outputStylesheet library="css" name="theme.css"/>
+    <script>
+        //<![CDATA[
+        (function () {
+            try {
+                if (localStorage.getItem('biblio-theme') === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+        //]]>
+    </script>
 </h:head>
 
-<h:body>
+<h:body styleClass="login-page">
 
-    <div class="login-container">
+    <div class="book-spines-band" aria-hidden="true"></div>
 
-        <h1>Connexion</h1>
-
-        <p class="subtitle">
-            Accédez à votre espace bibliothèque
-        </p>
-
-        <h:form>
-
-            <h:messages styleClass="messages"/>
-
-            <div class="field">
-                <h:outputLabel for="email" value="Adresse e-mail"/>
-
-                <h:inputText id="email"
-                             value="#{loginBean.email}"
-                             required="true"
-                             requiredMessage="Veuillez saisir votre adresse e-mail."
-                             validatorMessage="Adresse e-mail invalide.">
-                    <f:validateRegex
-                            pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$"/>
-                </h:inputText>
-            </div>
-
-            <div class="field">
-                <h:outputLabel for="password" value="Mot de passe"/>
-
-                <h:inputSecret id="password"
-                               value="#{loginBean.motDePasse}"
-                               required="true"
-                               requiredMessage="Veuillez saisir votre mot de passe."/>
-            </div>
-
-            <h:commandButton value="Se connecter"
-                             action="#{loginBean.connecter}"
-                             styleClass="submit-btn"/>
-
-        </h:form>
-
-        <h:link outcome="index"
-                value="Retour à l'accueil"
-                styleClass="back-link"/>
-
+    <div class="login-topbar">
+        <button type="button"
+                id="themeToggleBtn"
+                class="theme-toggle"
+                title="Basculer le mode sombre"
+                aria-label="Basculer le mode sombre"
+                onclick="toggleTheme()">
+            <i id="themeToggleIcon" class="fa-solid fa-moon" aria-hidden="true"></i>
+        </button>
     </div>
+
+    <main class="login-main">
+        <div class="login-card">
+
+            <section class="login-visual" aria-hidden="false">
+                <div class="login-visual-icon" aria-hidden="true">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                <h2>Bibliothèque Universitaire</h2>
+                <p>
+                    Consultez le catalogue, suivez vos emprunts et administrez
+                    les ouvrages depuis un espace unique et sécurisé.
+                </p>
+            </section>
+
+            <section class="login-form-panel">
+                <h1>Connexion</h1>
+                <p class="login-subtitle">
+                    Accédez à votre espace bibliothèque
+                </p>
+
+                <h:form>
+
+                    <h:messages styleClass="messages-list"
+                                infoClass="msg-info"
+                                errorClass="msg-error"
+                                warnClass="msg-warn"
+                                fatalClass="msg-fatal"/>
+
+                    <div class="form-field">
+                        <h:outputLabel for="email"
+                                       value="Adresse e-mail"
+                                       styleClass="form-label"/>
+                        <div class="input-icon-wrap">
+                            <i class="fa-solid fa-user" aria-hidden="true"></i>
+                            <h:inputText id="email"
+                                         value="#{loginBean.email}"
+                                         required="true"
+                                         styleClass="input-control"
+                                         requiredMessage="Veuillez saisir votre adresse e-mail."
+                                         validatorMessage="Adresse e-mail invalide.">
+                                <f:validateRegex
+                                        pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$"/>
+                            </h:inputText>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <h:outputLabel for="password"
+                                       value="Mot de passe"
+                                       styleClass="form-label"/>
+                        <div class="input-icon-wrap">
+                            <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                            <h:inputSecret id="password"
+                                           value="#{loginBean.motDePasse}"
+                                           required="true"
+                                           styleClass="input-control"
+                                           requiredMessage="Veuillez saisir votre mot de passe."/>
+                        </div>
+                    </div>
+
+                    <h:commandLink action="#{loginBean.connecter}"
+                                   styleClass="btn btn-primary btn-block login-submit-link">
+                        <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+                        <span>Se connecter</span>
+                    </h:commandLink>
+
+                </h:form>
+
+                <h:link outcome="index"
+                        styleClass="login-back-link">
+                    <i class="fa-solid fa-house" aria-hidden="true"></i>
+                    <span>Retour à l'accueil</span>
+                </h:link>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        © 2026 Bibliothèque Universitaire — Tous droits réservés.
+    </footer>
+
+    <script>
+        //<![CDATA[
+        function updateThemeIcon() {
+            var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            var icon = document.getElementById('themeToggleIcon');
+            if (icon) {
+                icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+            }
+        }
+
+        function toggleTheme() {
+            var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                document.documentElement.removeAttribute('data-theme');
+                try { localStorage.setItem('biblio-theme', 'light'); } catch (e) {}
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                try { localStorage.setItem('biblio-theme', 'dark'); } catch (e) {}
+            }
+            updateThemeIcon();
+        }
+
+        updateThemeIcon();
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
+                var form = event.target.closest('form');
+                if (form) {
+                    var submitLink = form.querySelector('.login-submit-link');
+                    if (submitLink) {
+                        event.preventDefault();
+                        submitLink.click();
+                    }
+                }
+            }
+        });
+        //]]>
+    </script>
 
 </h:body>
 </html>

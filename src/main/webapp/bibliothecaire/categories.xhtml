@@ -9,67 +9,124 @@
     <ui:define name="title">Gestion des catégories</ui:define>
 
     <ui:define name="content">
-        <h1>Gestion des catégories</h1>
 
-        <h:messages style="color: red;"/>
+        <div class="page-header">
+            <h1>
+                <i class="fa-solid fa-tags" aria-hidden="true"></i>
+                <span>Gestion des catégories</span>
+            </h1>
+            <p>Classez les ouvrages de la bibliothèque par catégorie.</p>
+        </div>
 
-        <h:form>
-            <h2>Ajouter ou modifier une catégorie</h2>
+        <h:messages styleClass="messages-list"
+                    infoClass="msg-info"
+                    errorClass="msg-error"
+                    warnClass="msg-warn"
+                    fatalClass="msg-fatal"/>
 
-            <h:panelGrid columns="2" cellpadding="8">
-                <h:outputLabel value="Libellé :"/>
-                <h:inputText value="#{categorieBean.categorie.libelle}"
-                             required="true"/>
+        <section class="card">
+            <h2 class="card-title">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                <span>Ajouter ou modifier une catégorie</span>
+            </h2>
 
-                <h:outputLabel value="Description :"/>
-                <h:inputTextarea value="#{categorieBean.categorie.description}"
-                                 rows="4" cols="30"/>
-            </h:panelGrid>
+            <h:form>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <h:outputLabel value="Libellé :" styleClass="form-label"/>
+                        <h:inputText value="#{categorieBean.categorie.libelle}"
+                                     required="true"
+                                     styleClass="input-control"/>
+                    </div>
 
-            <h:commandButton value="Enregistrer"
-                             action="#{categorieBean.enregistrer}"/>
+                    <div class="form-field form-field-full">
+                        <h:outputLabel value="Description :" styleClass="form-label"/>
+                        <h:inputTextarea value="#{categorieBean.categorie.description}"
+                                         rows="4" cols="30"
+                                         styleClass="input-control"/>
+                    </div>
+                </div>
 
-            <h:commandButton value="Nouveau"
-                             action="#{categorieBean.nouveau}"
-                             immediate="true"/>
-        </h:form>
+                <div class="btn-group">
+                    <h:commandLink action="#{categorieBean.enregistrer}"
+                                   styleClass="btn btn-primary form-primary-submit">
+                        <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                        <span>Enregistrer</span>
+                    </h:commandLink>
 
-        <hr/>
+                    <h:commandLink action="#{categorieBean.nouveau}"
+                                   immediate="true"
+                                   styleClass="btn btn-secondary">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        <span>Nouveau</span>
+                    </h:commandLink>
+                </div>
+            </h:form>
+        </section>
 
-        <h2>Liste des catégories</h2>
+        <section class="card">
+            <h2 class="card-title">
+                <i class="fa-solid fa-list" aria-hidden="true"></i>
+                <span>Liste des catégories</span>
+            </h2>
 
-        <h:form>
-            <h:dataTable value="#{categorieBean.categories}" var="c"
-                         border="1" cellpadding="8">
+            <h:form>
+                <h:panelGroup layout="block"
+                              styleClass="table-responsive"
+                              rendered="#{not empty categorieBean.categories}">
+                    <h:dataTable value="#{categorieBean.categories}"
+                                 var="c"
+                                 styleClass="data-table"
+                                 rowClasses="row-odd,row-even">
 
-                <h:column>
-                    <f:facet name="header">ID</f:facet>
-                    #{c.id}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">ID</f:facet>
+                            #{c.id}
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Libellé</f:facet>
-                    #{c.libelle}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Libellé</f:facet>
+                            <strong>#{c.libelle}</strong>
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Description</f:facet>
-                    #{c.description}
-                </h:column>
+                        <h:column>
+                            <f:facet name="header">Description</f:facet>
+                            #{c.description}
+                        </h:column>
 
-                <h:column>
-                    <f:facet name="header">Actions</f:facet>
+                        <h:column>
+                            <f:facet name="header">Actions</f:facet>
+                            <div class="table-actions">
+                                <h:commandLink action="#{categorieBean.modifier(c)}"
+                                               styleClass="btn btn-secondary btn-sm btn-icon"
+                                               title="Modifier">
+                                    <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                                </h:commandLink>
 
-                    <h:commandButton value="Modifier"
-                                     action="#{categorieBean.modifier(c)}"/>
+                                <h:commandLink action="#{categorieBean.supprimer(c.id)}"
+                                               onclick="return confirm('Supprimer cette catégorie ?');"
+                                               styleClass="btn btn-danger btn-sm btn-icon"
+                                               title="Supprimer">
+                                    <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                </h:commandLink>
+                            </div>
+                        </h:column>
 
-                    <h:commandButton value="Supprimer"
-                                     action="#{categorieBean.supprimer(c.id)}"
-                                     onclick="return confirm('Supprimer cette catégorie ?');"/>
-                </h:column>
+                    </h:dataTable>
+                </h:panelGroup>
 
-            </h:dataTable>
-        </h:form>
+                <h:panelGroup layout="block"
+                              styleClass="empty-state"
+                              rendered="#{empty categorieBean.categories}">
+                    <div class="empty-state-icon" aria-hidden="true">
+                        <i class="fa-solid fa-tags"></i>
+                    </div>
+                    <h3>Aucune catégorie enregistrée</h3>
+                    <p>Utilisez le formulaire ci-dessus pour créer une catégorie.</p>
+                </h:panelGroup>
+            </h:form>
+        </section>
+
     </ui:define>
 
 </ui:composition>
