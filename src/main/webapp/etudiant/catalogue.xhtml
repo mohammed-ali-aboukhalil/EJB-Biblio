@@ -1,8 +1,10 @@
+
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
       xmlns:f="jakarta.faces.core"
-      xmlns:ui="jakarta.faces.facelets">
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:pt="jakarta.faces.passthrough">
 
 <ui:composition template="/WEB-INF/template-etudiant.xhtml">
 
@@ -11,13 +13,22 @@
     <ui:define name="content">
 
         <h1>Catalogue des livres</h1>
-        <p>Découvrez les ouvrages disponibles dans notre bibliothèque.</p>
 
-        <h:messages/>
+        <p>
+            Découvrez les ouvrages disponibles et effectuez
+            vos demandes d'emprunt.
+        </p>
 
-        <h:form>
-            <h:dataTable value="#{livreBean.livres}" var="l"
-                         border="1" cellpadding="10"
+        <h:form id="formCatalogue">
+
+            <h:messages globalOnly="true"/>
+
+            <h2>Liste des livres</h2>
+
+            <h:dataTable value="#{livreBean.livres}"
+                         var="l"
+                         border="1"
+                         cellpadding="10"
                          rendered="#{not empty livreBean.livres}">
 
                 <h:column>
@@ -51,14 +62,86 @@
                 </h:column>
 
                 <h:column>
+                    <f:facet name="header">Stock</f:facet>
+                    #{l.stock}
+                </h:column>
+
+                <h:column>
                     <f:facet name="header">Disponibilité</f:facet>
-                    #{l.disponible ? 'Disponible' : 'Indisponible'}
+
+                    <h:outputText value="Disponible"
+                                  rendered="#{l.disponible and l.stock gt 0}"/>
+
+                    <h:outputText value="Indisponible"
+                                  rendered="#{not l.disponible or l.stock le 0}"/>
+                </h:column>
+
+                <h:column>
+                    <f:facet name="header">Action</f:facet>
+
+                    <h:commandButton value="Demander un emprunt"
+                                     action="#{empruntBean.preparerDemande(l.id)}"
+                                     rendered="#{l.disponible and l.stock gt 0}">
+                        <f:ajax execute="@this"
+                                render=":formCatalogue:zoneDemande"/>
+                    </h:commandButton>
+
+                    <h:outputText value="Indisponible"
+                                  rendered="#{not l.disponible or l.stock le 0}"/>
+
                 </h:column>
 
             </h:dataTable>
 
             <h:outputText value="Aucun livre enregistré."
                           rendered="#{empty livreBean.livres}"/>
+
+            <h:panelGroup id="zoneDemande" layout="block">
+
+                <h:panelGroup rendered="#{empruntBean.afficherFormulaire}"
+                              layout="block">
+
+                    <h3>Confirmer votre demande d'emprunt</h3>
+
+                    <p>Veuillez sélectionner les dates souhaitées.</p>
+
+                    <h:outputLabel for="dateDebut" value="Date de début : "/>
+                    <h:inputText id="dateDebut"
+                                 value="#{empruntBean.dateDebut}"
+                                 required="true"
+                                 requiredMessage="La date de début est obligatoire.">
+                        <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
+                    </h:inputText>
+                    <h:message for="dateDebut"/>
+
+                    <br/>
+
+                    <h:outputLabel for="dateFin" value="Date de fin : "/>
+                    <h:inputText id="dateFin"
+                                 value="#{empruntBean.dateFin}"
+                                 required="true"
+                                 requiredMessage="La date de fin est obligatoire.">
+                        <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
+                    </h:inputText>
+                    <h:message for="dateFin"/>
+
+                    <br/>
+
+                    <h:commandButton value="Confirmer la demande"
+                                     action="#{empruntBean.demanderEmprunt}">
+                        <f:ajax execute="@form" render="@form"/>
+                    </h:commandButton>
+
+                    <h:commandButton value="Annuler"
+                                     action="#{empruntBean.annulerDemande}"
+                                     immediate="true">
+                        <f:ajax execute="@this" render="@form"/>
+                    </h:commandButton>
+
+                </h:panelGroup>
+
+            </h:panelGroup>
+
         </h:form>
 
     </ui:define>

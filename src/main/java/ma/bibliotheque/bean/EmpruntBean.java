@@ -33,6 +33,7 @@ public class EmpruntBean implements Serializable {
 
     private LocalDate dateDebut;
     private LocalDate dateFin;
+    private boolean afficherFormulaire = false;
 
     @PostConstruct
     public void init() {
@@ -69,6 +70,7 @@ public class EmpruntBean implements Serializable {
 
             viderFormulaire();
             chargerEmprunts();
+            afficherFormulaire = false;
 
             message("Demande d'emprunt envoyée avec succès.");
 
@@ -128,6 +130,18 @@ public class EmpruntBean implements Serializable {
                     "Un bibliothécaire connecté est requis pour traiter les emprunts.");
         }
         return utilisateur.getId();
+    }
+
+    public void preparerDemande(Long idLivre) {
+        this.livreId = idLivre;
+        this.dateDebut = LocalDate.now();
+        this.dateFin = LocalDate.now().plusDays(14);
+        this.afficherFormulaire = true;
+    }
+
+    public void annulerDemande() {
+        this.afficherFormulaire = false;
+        this.livreId = null;
     }
 
     public void viderFormulaire() {
@@ -191,5 +205,13 @@ public class EmpruntBean implements Serializable {
 
     public void setDateFin(LocalDate dateFin) {
         this.dateFin = dateFin;
+    }
+
+    public boolean isAfficherFormulaire() {
+        return afficherFormulaire;
+    }
+
+    public void setAfficherFormulaire(boolean afficherFormulaire) {
+        this.afficherFormulaire = afficherFormulaire;
     }
 }
