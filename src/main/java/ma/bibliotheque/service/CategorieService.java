@@ -36,4 +36,8 @@ public class CategorieService {
     public List<Categorie> listerTous() {
         return categorieFacade.findAll();
     }
+
+    public List<Categorie> rechercher(String terme) {
+        return categorieFacade.rechercher(terme);
+    }
 }

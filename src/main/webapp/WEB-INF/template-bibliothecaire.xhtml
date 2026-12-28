@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
-      xmlns:ui="jakarta.faces.facelets">
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:pt="jakarta.faces.passthrough">
 
 <h:head>
     <title>
@@ -117,6 +119,34 @@
                     <strong class="topbar-title">Espace Bibliothécaire</strong>
                 </div>
 
+                <h:form id="formRecherche" styleClass="topbar-search-form">
+                    <div class="search-bar" role="search">
+                        <h:inputText id="inputRecherche"
+                                     value="#{rechercheBean.terme}"
+                                     styleClass="search-input"
+                                     pt:placeholder="#{rechercheBean.placeholder}"
+                                     pt:autocomplete="off"
+                                     pt:aria-label="Rechercher"/>
+
+                        <h:commandLink id="btnEffacerRecherche"
+                                       action="#{rechercheBean.effacer}"
+                                       rendered="#{rechercheBean.rechercheActive}"
+                                       styleClass="search-clear-btn"
+                                       title="Effacer la recherche">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            <f:ajax execute="@this" render=":formRecherche :zoneResultatsRecherche"/>
+                        </h:commandLink>
+
+                        <h:commandLink id="btnRechercher"
+                                       action="#{rechercheBean.rechercher}"
+                                       styleClass="search-submit-btn form-primary-submit"
+                                       title="Rechercher">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <f:ajax execute="@form" render=":formRecherche :zoneResultatsRecherche"/>
+                        </h:commandLink>
+                    </div>
+                </h:form>
+
                 <div class="topbar-actions">
                     <button type="button"
                             id="themeToggleBtn"
@@ -142,6 +172,300 @@
             <div class="book-spines-band" aria-hidden="true"></div>
 
             <main class="app-content">
+
+                <h:panelGroup id="zoneResultatsRecherche" layout="block">
+                    <h:form id="formResultatsRecherche" rendered="#{rechercheBean.rechercheActive}">
+                        <section class="search-results-card" aria-live="polite">
+                            <div class="search-results-header">
+                                <h2 class="search-results-title">
+                                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                    <span>Résultats pour « #{rechercheBean.termeRecherche} »</span>
+                                    <span class="search-context-chip">#{rechercheBean.contexteRechercheLabel}</span>
+                                    <span class="badge badge-neutral">#{rechercheBean.nombreTotalResultats}</span>
+                                </h2>
+
+                                <h:commandLink action="#{rechercheBean.effacer}"
+                                               styleClass="btn btn-secondary btn-sm"
+                                               title="Fermer les résultats">
+                                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                    <span>Effacer</span>
+                                    <f:ajax execute="@this" render=":formRecherche :zoneResultatsRecherche"/>
+                                </h:commandLink>
+                            </div>
+
+                            <h:panelGroup layout="block"
+                                          styleClass="empty-state"
+                                          rendered="#{rechercheBean.aucunResultat}">
+                                <div class="empty-state-icon" aria-hidden="true">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                </div>
+                                <h3>Aucun résultat trouvé</h3>
+                                <p>Aucun enregistrement ne correspond à « #{rechercheBean.termeRecherche} ».</p>
+                            </h:panelGroup>
+
+                            <h:panelGroup layout="block"
+                                          styleClass="search-section"
+                                          rendered="#{not empty rechercheBean.resultatsLivres}">
+                                <div class="search-section-header">
+                                    <h3>
+                                        <i class="fa-solid fa-book" aria-hidden="true"></i>
+                                        <span>Livres (#{rechercheBean.resultatsLivres.size()})</span>
+                                    </h3>
+                                    <h:link outcome="/bibliothecaire/livres" styleClass="search-section-link">
+                                        <span>Gérer les livres</span>
+                                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                    </h:link>
+                                </div>
+                                <div class="table-responsive">
+                                    <h:dataTable value="#{rechercheBean.resultatsLivres}"
+                                                 var="rl"
+                                                 styleClass="data-table"
+                                                 rowClasses="row-odd,row-even">
+                                        <h:column>
+                                            <f:facet name="header">ID</f:facet>
+                                            #{rl.id}
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Titre</f:facet>
+                                            <strong>#{rl.titre}</strong>
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">ISBN</f:facet>
+                                            #{rl.isbn}
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Auteur</f:facet>
+                                            #{rl.auteur.nom}
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Catégorie</f:facet>
+                                            <span class="badge badge-info">#{rl.categorie.libelle}</span>
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Disponibilité</f:facet>
+                                            <h:panelGroup rendered="#{rl.disponible}" styleClass="badge badge-success">
+                                                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                                                <span>Disponible (#{rl.stock})</span>
+                                            </h:panelGroup>
+                                            <h:panelGroup rendered="#{not rl.disponible}" styleClass="badge badge-danger">
+                                                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                                                <span>Indisponible</span>
+                                            </h:panelGroup>
+                                        </h:column>
+                                    </h:dataTable>
+                                </div>
+                            </h:panelGroup>
+
+                            <h:panelGroup layout="block"
+                                          styleClass="search-section"
+                                          rendered="#{not empty rechercheBean.resultatsAuteurs}">
+                                <div class="search-section-header">
+                                    <h3>
+                                        <i class="fa-solid fa-feather-pointed" aria-hidden="true"></i>
+                                        <span>Auteurs (#{rechercheBean.resultatsAuteurs.size()})</span>
+                                    </h3>
+                                    <h:link outcome="/bibliothecaire/auteurs" styleClass="search-section-link">
+                                        <span>Gérer les auteurs</span>
+                                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                    </h:link>
+                                </div>
+                                <div class="table-responsive">
+                                    <h:dataTable value="#{rechercheBean.resultatsAuteurs}"
+                                                 var="ra"
+                                                 styleClass="data-table"
+                                                 rowClasses="row-odd,row-even">
+                                        <h:column>
+                                            <f:facet name="header">ID</f:facet>
+                                            #{ra.id}
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Nom</f:facet>
+                                            <strong>#{ra.nom}</strong>
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Nationalité</f:facet>
+                                            #{ra.nationalite}
+                                        </h:column>
+                                    </h:dataTable>
+                                </div>
+                            </h:panelGroup>
+
+                            <h:panelGroup layout="block"
+                                          styleClass="search-section"
+                                          rendered="#{not empty rechercheBean.resultatsCategories}">
+                                <div class="search-section-header">
+                                    <h3>
+                                        <i class="fa-solid fa-tags" aria-hidden="true"></i>
+                                        <span>Catégories (#{rechercheBean.resultatsCategories.size()})</span>
+                                    </h3>
+                                    <h:link outcome="/bibliothecaire/categories" styleClass="search-section-link">
+                                        <span>Gérer les catégories</span>
+                                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                    </h:link>
+                                </div>
+                                <div class="table-responsive">
+                                    <h:dataTable value="#{rechercheBean.resultatsCategories}"
+                                                 var="rc"
+                                                 styleClass="data-table"
+                                                 rowClasses="row-odd,row-even">
+                                        <h:column>
+                                            <f:facet name="header">ID</f:facet>
+                                            #{rc.id}
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Libellé</f:facet>
+                                            <strong>#{rc.libelle}</strong>
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Description</f:facet>
+                                            #{rc.description}
+                                        </h:column>
+                                    </h:dataTable>
+                                </div>
+                            </h:panelGroup>
+
+                            <h:panelGroup layout="block"
+                                          styleClass="search-section"
+                                          rendered="#{not empty rechercheBean.resultatsEtudiants}">
+                                <div class="search-section-header">
+                                    <h3>
+                                        <i class="fa-solid fa-user-graduate" aria-hidden="true"></i>
+                                        <span>Étudiants (#{rechercheBean.resultatsEtudiants.size()})</span>
+                                    </h3>
+                                    <h:link outcome="/bibliothecaire/etudiants" styleClass="search-section-link">
+                                        <span>Gérer les étudiants</span>
+                                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                    </h:link>
+                                </div>
+                                <div class="table-responsive">
+                                    <h:dataTable value="#{rechercheBean.resultatsEtudiants}"
+                                                 var="ret"
+                                                 styleClass="data-table"
+                                                 rowClasses="row-odd,row-even">
+                                        <h:column>
+                                            <f:facet name="header">ID</f:facet>
+                                            #{ret.id}
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Nom</f:facet>
+                                            <strong>#{ret.nom}</strong>
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Email</f:facet>
+                                            #{ret.email}
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Téléphone</f:facet>
+                                            #{ret.tele}
+                                        </h:column>
+                                    </h:dataTable>
+                                </div>
+                            </h:panelGroup>
+
+                            <h:panelGroup layout="block"
+                                          styleClass="search-section"
+                                          rendered="#{not empty rechercheBean.resultatsBibliothecaires}">
+                                <div class="search-section-header">
+                                    <h3>
+                                        <i class="fa-solid fa-user-tie" aria-hidden="true"></i>
+                                        <span>Bibliothécaires (#{rechercheBean.resultatsBibliothecaires.size()})</span>
+                                    </h3>
+                                    <h:link outcome="/bibliothecaire/bibliothecaires" styleClass="search-section-link">
+                                        <span>Gérer les bibliothécaires</span>
+                                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                    </h:link>
+                                </div>
+                                <div class="table-responsive">
+                                    <h:dataTable value="#{rechercheBean.resultatsBibliothecaires}"
+                                                 var="rb"
+                                                 styleClass="data-table"
+                                                 rowClasses="row-odd,row-even">
+                                        <h:column>
+                                            <f:facet name="header">ID</f:facet>
+                                            #{rb.id}
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Nom</f:facet>
+                                            <strong>#{rb.nom}</strong>
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Email</f:facet>
+                                            #{rb.email}
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Matricule</f:facet>
+                                            <span class="badge badge-info">#{rb.matricule}</span>
+                                        </h:column>
+                                    </h:dataTable>
+                                </div>
+                            </h:panelGroup>
+
+                            <h:panelGroup layout="block"
+                                          styleClass="search-section"
+                                          rendered="#{not empty rechercheBean.resultatsEmprunts}">
+                                <div class="search-section-header">
+                                    <h3>
+                                        <i class="fa-solid fa-right-left" aria-hidden="true"></i>
+                                        <span>Emprunts (#{rechercheBean.resultatsEmprunts.size()})</span>
+                                    </h3>
+                                    <h:link outcome="/bibliothecaire/emprunts" styleClass="search-section-link">
+                                        <span>Gérer les emprunts</span>
+                                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                    </h:link>
+                                </div>
+                                <div class="table-responsive">
+                                    <h:dataTable value="#{rechercheBean.resultatsEmprunts}"
+                                                 var="rem"
+                                                 styleClass="data-table"
+                                                 rowClasses="row-odd,row-even">
+                                        <h:column>
+                                            <f:facet name="header">ID</f:facet>
+                                            #{rem.id}
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Étudiant</f:facet>
+                                            <strong>#{rem.etudiant.nom}</strong>
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Livre</f:facet>
+                                            #{rem.livre.titre}
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Dates</f:facet>
+                                            #{rem.dateDebut} → #{rem.dateFin}
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Statut</f:facet>
+                                            <h:panelGroup rendered="#{rem.statut eq 'EN_ATTENTE'}" styleClass="badge badge-warning">
+                                                <i class="fa-solid fa-clock" aria-hidden="true"></i>
+                                                <span>#{rem.statut}</span>
+                                            </h:panelGroup>
+                                            <h:panelGroup rendered="#{rem.statut eq 'ACCEPTE'}" styleClass="badge badge-success">
+                                                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                                                <span>#{rem.statut}</span>
+                                            </h:panelGroup>
+                                            <h:panelGroup rendered="#{rem.statut eq 'REFUSE'}" styleClass="badge badge-danger">
+                                                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                                                <span>#{rem.statut}</span>
+                                            </h:panelGroup>
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Retour</f:facet>
+                                            <h:panelGroup rendered="#{rem.rendu}" styleClass="badge badge-info">
+                                                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                                                <span>Rendu</span>
+                                            </h:panelGroup>
+                                            <h:panelGroup rendered="#{not rem.rendu}" styleClass="badge badge-neutral">
+                                                <i class="fa-solid fa-clock" aria-hidden="true"></i>
+                                                <span>Non rendu</span>
+                                            </h:panelGroup>
+                                        </h:column>
+                                    </h:dataTable>
+                                </div>
+                            </h:panelGroup>
+                        </section>
+                    </h:form>
+                </h:panelGroup>
 
                 <ui:insert name="content">
                     Contenu de la page

@@ -40,4 +40,8 @@ public class LivreService {
     public List<Livre> listerAvecRelations() {
         return livreFacade.trouverTousAvecRelations();
     }
+
+    public List<Livre> rechercher(String terme) {
+        return livreFacade.rechercher(terme);
+    }
 }

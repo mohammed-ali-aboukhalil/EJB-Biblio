@@ -6,6 +6,7 @@ import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.CriteriaQuery;
 
 import java.util.List;
+import java.util.Locale;
 
 public abstract class AbstractFacade<T> {
 
@@ -64,5 +65,13 @@ public abstract class AbstractFacade<T> {
         );
 
         return em.createQuery(cq).getSingleResult();
+    }
+
+    protected String preparerMotifLike(String terme) {
+        String nettoye = terme.trim().toLowerCase(Locale.ROOT)
+                .replace("!", "!!")
+                .replace("%", "!%")
+                .replace("_", "!_");
+        return "%" + nettoye + "%";
     }
 }

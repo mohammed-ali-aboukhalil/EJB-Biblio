@@ -55,6 +55,10 @@ public class EtudiantService {
         return etudiantFacade.findAll();
     }
 
+    public List<Etudiant> rechercher(String terme) {
+        return etudiantFacade.rechercher(terme);
+    }
+
     private String normaliserEmail(String email) {
         if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("L'adresse e-mail est obligatoire.");

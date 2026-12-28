@@ -56,6 +56,10 @@ public class BibliothecaireService {
         return bibliothecaireFacade.findAll();
     }
 
+    public List<Bibliothecaire> rechercher(String terme) {
+        return bibliothecaireFacade.rechercher(terme);
+    }
+
     private String normaliserEmail(String email) {
         if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("L'adresse e-mail est obligatoire.");

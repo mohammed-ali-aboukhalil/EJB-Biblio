@@ -200,4 +200,12 @@ public class EmpruntService {
     public Emprunt trouverParId(Long id) {
         return empruntFacade.find(id);
     }
+
+    public List<Emprunt> rechercherTous(String terme) {
+        return empruntFacade.rechercherTous(terme);
+    }
+
+    public List<Emprunt> rechercherParEtudiant(Long etudiantId, String terme) {
+        return empruntFacade.rechercherParEtudiant(etudiantId, terme);
+    }
 }

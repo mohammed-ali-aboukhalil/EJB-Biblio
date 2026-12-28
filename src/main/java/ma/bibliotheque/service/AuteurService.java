@@ -36,4 +36,8 @@ public class AuteurService {
     public List<Auteur> listerTous() {
         return auteurFacade.findAll();
     }
+
+    public List<Auteur> rechercher(String terme) {
+        return auteurFacade.rechercher(terme);
+    }
 }
